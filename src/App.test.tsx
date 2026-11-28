@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import {searchForCity} from './test/helpers/searchForCity.tsx';
 import App from './App';
@@ -37,10 +37,8 @@ describe('App', () => {
   it('should display an error message when a city is not found', async () => {
     const { user } = setup();
     
-  // Act
     await searchForCity(user, 'Atlantis');
 
-  // Assert
     expect(screen.getByText(/couldn't find weather information/i)).toBeInTheDocument();
   });
 
@@ -77,5 +75,50 @@ describe('App', () => {
     // Assert: Berlin's weather is displayed and error is cleared
       expect(screen.queryByText(/couldn't find weather information/i)).not.toBeInTheDocument();
       expect(screen.getByRole('heading', { name: /berlin/i })).toBeInTheDocument();
+  });
+
+  it('should add a successfully searched city to the search history', async () => {
+    const { user } = setup();
+
+    // Act: Search for Prague
+    await searchForCity(user, 'Prague');
+
+    const history = screen.getByRole('region', { name: /search history/i,});
+
+    // Assert: Prague appears in the search history
+    expect(within(history).getByText('Prague')).toBeInTheDocument();
+  });
+
+  it('should display the most recently searched city first', async () => {
+    const { user } = setup();
+
+    // Act: Search for Prague, then Berlin
+    await searchForCity(user, 'Prague');
+    await searchForCity(user, 'Berlin');
+
+    const history = screen.getByRole('region', { name: /search history/i });
+
+    // Assert: Berlin appears before Prague in the history
+    const historyItems = within(history).getAllByRole('listitem');
+    expect(historyItems).toHaveLength(2);
+    expect(historyItems[0]).toHaveTextContent('Berlin');
+    expect(historyItems[1]).toHaveTextContent('Prague');
+  });
+
+  it('should move an already searched city to the top without duplicating it', async () => {
+   const { user } = setup();
+
+    // Act: Search for Prague, Berlin, then Prague again
+    await searchForCity(user, 'Prague');
+    await searchForCity(user, 'Berlin');
+    await searchForCity(user, 'Prague');
+
+    const history = screen.getByRole('region', { name: /search history/i });
+
+    // Assert: Prague appears first without duplicate entries
+    const historyItems = within(history).getAllByRole('listitem');
+    expect(historyItems).toHaveLength(2);
+    expect(historyItems[0]).toHaveTextContent('Prague');
+    expect(historyItems[1]).toHaveTextContent('Berlin');
   });
 });

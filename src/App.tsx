@@ -2,6 +2,7 @@ import weatherIcon from './assets/partly-cloudy-day-256.png'
 import './App.css'
 import { CitySearch } from './components/CitySearch'
 import { WeatherDisplay } from './components/WeatherDisplay'
+import { SearchHistory } from './components/SearchHistory';
 import type { CityWeather } from './types/weather';
 import { getWeatherByCity } from './services/weatherService';
 import { useState } from 'react';
@@ -9,6 +10,7 @@ import { useState } from 'react';
 function App() {
   const [weather, setWeather] = useState<CityWeather | undefined>();
   const [error, setError] = useState<string | undefined>();
+  const [history, setHistory] = useState<string[]>([]);
  
   function handleSearch(cityName: string) {
     const result = getWeatherByCity(cityName);
@@ -19,6 +21,11 @@ function App() {
     }
     setError(undefined);
     setWeather(result);
+    setHistory(prevHistory => {
+      const filteredHistory = prevHistory.filter(city => city !== result.cityName);
+
+      return [result.cityName, ...filteredHistory];
+    });
   }
   
   return (
@@ -35,16 +42,17 @@ function App() {
           </p>
         </div>
 
-        <div id="search-section">
+        <section aria-label="Search">
           <CitySearch onSearch={handleSearch} />
-        </div>
-        {weather && <WeatherDisplay weather={weather} />}
-        {error && <p role="alert">{error}</p>}
-        <div id="disclaimer">
-          <p>
-            * This is a demo weather dashboard. Data may not be accurate.
-          </p>
-        </div>
+          {weather && <WeatherDisplay weather={weather} />}
+          {error && <p role="alert">{error}</p>}
+          <div id="disclaimer">
+            <p>
+              * This is a demo weather dashboard. Data may not be accurate.
+            </p>
+          </div>
+        </section>
+        <SearchHistory history={history} />
       </section>
     </>
   )
