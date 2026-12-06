@@ -121,4 +121,20 @@ describe('App', () => {
     expect(historyItems[0]).toHaveTextContent('Prague');
     expect(historyItems[1]).toHaveTextContent('Berlin');
   });
+
+  it('should not add an unsuccessful search to the search history', async () => {
+    const { user } = setup();
+
+    // Act: Search for Prague, then Atlantis
+    await searchForCity(user, 'Prague');
+    await searchForCity(user, 'Atlantis');
+
+    const history = screen.getByRole('region', { name: /search history/i });
+
+    // Assert: Only Prague remains in the search history
+    const historyItems = within(history).getAllByRole('listitem');
+    expect(historyItems).toHaveLength(1);
+    expect(historyItems[0]).toHaveTextContent('Prague');
+    expect(within(history).queryByText('Atlantis')).not.toBeInTheDocument();
+  });
 });

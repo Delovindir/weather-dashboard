@@ -6,6 +6,7 @@ import { SearchHistory } from './components/SearchHistory';
 import type { CityWeather } from './types/weather';
 import { getWeatherByCity } from './services/weatherService';
 import { useState } from 'react';
+import { updateSearchHistory } from './utils/searchHistory';
 
 function App() {
   const [weather, setWeather] = useState<CityWeather | undefined>();
@@ -22,9 +23,7 @@ function App() {
     setError(undefined);
     setWeather(result);
     setHistory(prevHistory => {
-      const filteredHistory = prevHistory.filter(city => city !== result.cityName);
-
-      return [result.cityName, ...filteredHistory];
+      return updateSearchHistory(prevHistory, result.cityName);
     });
   }
   
