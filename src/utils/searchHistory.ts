@@ -4,5 +4,5 @@ export function updateSearchHistory(
 ): string[] {
     const filteredHistory = history.filter(city => city !== cityName);
 
-    return [cityName, ...filteredHistory];
+    return [cityName, ...filteredHistory].slice(0, 5);
 }

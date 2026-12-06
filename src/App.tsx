@@ -51,7 +51,7 @@ function App() {
             </p>
           </div>
         </section>
-        <SearchHistory history={history} />
+        <SearchHistory history={history} onSearch={handleSearch} />
       </section>
     </>
   )

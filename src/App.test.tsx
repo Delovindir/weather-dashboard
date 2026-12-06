@@ -137,4 +137,55 @@ describe('App', () => {
     expect(historyItems[0]).toHaveTextContent('Prague');
     expect(within(history).queryByText('Atlantis')).not.toBeInTheDocument();
   });
+
+  it('should display weather for a city selected from the search history', async () => {
+    // Arrange
+    const { user } = setup();
+
+    // Act: Search for Prague
+    await searchForCity(user, 'Prague');
+    // Act: Search for Berlin
+    await searchForCity(user, 'Berlin');
+
+    // Assert: Berlin's weather is displayed
+    const berlinHeading  = screen.getByRole('heading', { name: /berlin/i });
+    expect(berlinHeading ).toBeInTheDocument();
+
+    // Act: Click Prague in the search history
+    const history = screen.getByRole('region', { name: /search history/i });
+    const pragueItem = within(history).getByRole('button', { name: 'Prague' });
+    await user.click(pragueItem);
+
+    // Assert: Prague's weather is displayed
+    const pragueHeading = screen.getByRole('heading', { name: /prague/i });
+    expect(pragueHeading).toBeInTheDocument();
+  });
+
+  it('should move a selected history city to the top of the search history', async () => {
+    // Arrange
+    const { user } = setup();
+
+    // Act: Search for Prague, then Berlin
+    await searchForCity(user, 'Prague');
+    await searchForCity(user, 'Berlin');
+
+    const history = screen.getByRole('region', { name: /search history/i });
+
+    // Assert: Berlin is first, Prague is second
+    const historyBeforeClick = within(history).getAllByRole('listitem');
+    expect(historyBeforeClick[0]).toHaveTextContent('Berlin');
+    expect(historyBeforeClick[1]).toHaveTextContent('Prague');
+
+    // Act: Click Prague in the search history
+    
+    const pragueItem = within(history).getByRole('button', { name: 'Prague' });
+    await user.click(pragueItem);
+
+    // Assert: Prague is first, Berlin is second,
+    // and there are no duplicate entries
+    const historyItems = within(history).getAllByRole('listitem');
+    expect(historyItems).toHaveLength(2);
+    expect(historyItems[0]).toHaveTextContent('Prague');
+    expect(historyItems[1]).toHaveTextContent('Berlin');
+  });
 });
