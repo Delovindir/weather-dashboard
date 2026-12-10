@@ -13,7 +13,10 @@ export function WeatherDisplay({ weather }: WeatherDisplayProps) {
       <p>{weather.currentWeather.temperature}°C</p>
       <p>Humidity: {weather.currentWeather.humidity}%</p>
       <p>Wind speed: {weather.currentWeather.windSpeed} km/h</p>
-      <p>Condition: {weatherConditionLabels[weather.currentWeather.weatherCondition]}</p>
+      <p>
+        Condition:{' '}
+        {weatherConditionLabels[weather.currentWeather.weatherCondition]}
+      </p>
     </div>
   );
 }

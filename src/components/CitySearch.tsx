@@ -5,7 +5,7 @@ type CitySearchProps = {
 };
 
 function CitySearch(props: CitySearchProps) {
-  const [inputValue, setInputValue] = useState(''); 
+  const [inputValue, setInputValue] = useState('');
 
   function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -17,12 +17,12 @@ function CitySearch(props: CitySearchProps) {
   return (
     <form onSubmit={handleSubmit}>
       <label htmlFor="city">City</label>
-      <input 
-        id="city" 
-        name="city" 
-        type="text" 
-        value={inputValue} 
-        onChange={(e) => setInputValue(e.target.value)} 
+      <input
+        id="city"
+        name="city"
+        type="text"
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
       />
       <button type="submit">Search</button>
     </form>

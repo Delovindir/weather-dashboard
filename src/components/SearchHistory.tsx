@@ -6,13 +6,15 @@ type SearchHistoryProps = {
 export function SearchHistory({ history, onSearch }: SearchHistoryProps) {
   return (
     <section aria-label="Search History">
-        <ul>
+      <ul>
         {history.map((city) => (
-            <li key={city}>
-              <button type="button" onClick={() => onSearch(city)}>{city}</button>
-            </li>
+          <li key={city}>
+            <button type="button" onClick={() => onSearch(city)}>
+              {city}
+            </button>
+          </li>
         ))}
-        </ul>
+      </ul>
     </section>
   );
 }

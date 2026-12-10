@@ -1,8 +1,7 @@
 import { render, screen } from '@testing-library/react';
-import { describe, it, vi, expect } from 'vitest'
+import { describe, it, vi, expect } from 'vitest';
 import { SearchHistory } from './SearchHistory';
 import userEvent from '@testing-library/user-event';
-
 
 describe('SearchHistory', () => {
   it('should not render any city buttons when the history is empty', () => {
@@ -35,7 +34,7 @@ describe('SearchHistory', () => {
     render(<SearchHistory history={history} onSearch={onSearch} />);
 
     // Act: Click Berlin
-    const berlinButton = screen.getByRole('button', { name: 'Berlin' }); 
+    const berlinButton = screen.getByRole('button', { name: 'Berlin' });
     await user.click(berlinButton);
 
     // Assert
