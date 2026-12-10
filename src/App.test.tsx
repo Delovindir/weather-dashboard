@@ -5,10 +5,10 @@ import App from './App';
 import userEvent from '@testing-library/user-event';
 
 function setup() {
-  render(<App />);
+  const { unmount } = render(<App />);
   const user = userEvent.setup();
 
-  return { user };
+  return { user, unmount };
 }
 
 describe('App', () => {
@@ -187,5 +187,75 @@ describe('App', () => {
     expect(historyItems).toHaveLength(2);
     expect(historyItems[0]).toHaveTextContent('Prague');
     expect(historyItems[1]).toHaveTextContent('Berlin');
+  });
+
+  it('should restore search history when the application is remounted', async () => {
+    // Arrange
+    const { user, unmount } = setup();
+    
+    // Act
+    await searchForCity(user, 'Prague');
+    await searchForCity(user, 'Berlin');
+    unmount();
+    render(<App />) // Remount the application
+
+    // Assert
+    const history = screen.getByRole('region', { name: /search history/i });
+    const historyItems = within(history).getAllByRole('listitem');
+    expect(historyItems).toHaveLength(2);
+    expect(historyItems[0]).toHaveTextContent('Berlin');
+    expect(historyItems[1]).toHaveTextContent('Prague');
+  });
+
+  it('should initialize with empty search history when stored history contains invalid JSON', () => {
+    // Arrange
+    localStorage.setItem('searchHistory', 'invalid JSON');
+
+    // Act
+    render(<App />);
+
+    // Assert
+    const history = screen.getByRole('region', { name: /search history/i });
+    const historyItems = within(history).queryAllByRole('listitem');
+    expect(historyItems).toHaveLength(0);
+  });
+
+  it('should initialize with empty search history when stored history is not an array', () => {
+    // Arrange
+    localStorage.setItem('searchHistory', JSON.stringify({ city: 'Prague' }));
+
+    // Act
+    render(<App />);
+
+    // Assert
+    const history = screen.getByRole('region', { name: /search history/i });
+    const historyItems = within(history).queryAllByRole('listitem');
+    expect(historyItems).toHaveLength(0);
+  });
+
+  it('should initialize with empty search history when stored history contains non-string values', () => {
+    // Arrange
+    localStorage.setItem('searchHistory', JSON.stringify(['Prague', 42, 'Berlin']));
+
+    // Act
+    render(<App />);
+
+    // Assert
+    const history = screen.getByRole('region', { name: /search history/i });
+    const historyItems = within(history).queryAllByRole('listitem');
+    expect(historyItems).toHaveLength(0);
+  });
+
+  it('should initialize with empty search history when stored history contains unsupported cities', () => {
+    // Arrange
+    localStorage.setItem('searchHistory', JSON.stringify(['Prague', 'Atlantis', 'Berlin']));
+
+    // Act
+    render(<App />);
+
+    // Assert
+    const history = screen.getByRole('region', { name: /search history/i });
+    const historyItems = within(history).queryAllByRole('listitem');
+    expect(historyItems).toHaveLength(0);
   });
 });

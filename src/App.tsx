@@ -5,13 +5,31 @@ import { WeatherDisplay } from './components/WeatherDisplay'
 import { SearchHistory } from './components/SearchHistory';
 import type { CityWeather } from './types/weather';
 import { getWeatherByCity } from './services/weatherService';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { updateSearchHistory } from './utils/searchHistory';
 
 function App() {
   const [weather, setWeather] = useState<CityWeather | undefined>();
   const [error, setError] = useState<string | undefined>();
-  const [history, setHistory] = useState<string[]>([]);
+  const [history, setHistory] = useState<string[]>(() => {
+    try{
+      const savedHistory = localStorage.getItem('searchHistory');
+      if (savedHistory) {
+        const parsedHistory: unknown = JSON.parse(savedHistory);
+        if(Array.isArray(parsedHistory) && 
+          parsedHistory.every(item => 
+            typeof item === 'string' && 
+            getWeatherByCity(item) !== undefined
+          )
+        ){
+          return parsedHistory;
+        }
+      }
+    } catch {
+      return [];
+    }
+    return [];
+  });
  
   function handleSearch(cityName: string) {
     const result = getWeatherByCity(cityName);
@@ -26,6 +44,10 @@ function App() {
       return updateSearchHistory(prevHistory, result.cityName);
     });
   }
+
+  useEffect(() => {
+    localStorage.setItem('searchHistory', JSON.stringify(history));
+  }, [history]);
   
   return (
     <>
