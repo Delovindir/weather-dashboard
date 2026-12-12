@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { loadSearchHistory, saveSearchHistory } from './searchHistoryService';
 
 describe('searchHistoryService', () => {
@@ -73,6 +73,50 @@ describe('searchHistoryService', () => {
       // Assert
       expect(history).toEqual([]);
     });
+
+    it('should return an empty array when localStorage fails to read the search history', () => {
+      // Arrange
+      const getItemSpy = vi
+        .spyOn(Storage.prototype, 'getItem')
+        .mockImplementation(() => {
+          throw new Error('localStorage failure');
+        });
+
+      try {
+        // Act & Assert
+        expect(loadSearchHistory()).toEqual([]);
+      } finally {
+        getItemSpy.mockRestore();
+      }
+    });
+
+    it('should return an empty array when stored history contains duplicate cities', () => {
+      // Arrange
+      localStorage.setItem(
+        'searchHistory',
+        JSON.stringify(['Prague', 'Berlin', 'Prague']),
+      );
+
+      // Act
+      const history = loadSearchHistory();
+
+      // Assert
+      expect(history).toEqual([]);
+    });
+
+    it('should return an empty array when stored history contains noncanonical city names', () => {
+      // Arrange
+      localStorage.setItem(
+        'searchHistory',
+        JSON.stringify(['Prague', 'berlin', 'Amsterdam']),
+      );
+
+      // Act
+      const history = loadSearchHistory();
+
+      // Assert
+      expect(history).toEqual([]);
+    });
   });
 
   describe('saveSearchHistory', () => {
@@ -86,6 +130,24 @@ describe('searchHistoryService', () => {
       expect(localStorage.getItem('searchHistory')).toBe(
         JSON.stringify(history),
       );
+    });
+
+    it('should not throw when localStorage fails to save the search history', () => {
+      // Arrange
+      const history = ['Berlin', 'Prague', 'Amsterdam'];
+      const setItemSpy = vi
+        .spyOn(Storage.prototype, 'setItem')
+        .mockImplementation(() => {
+          throw new Error('localStorage failure');
+        });
+
+      try {
+        // Act & Assert
+        expect(() => saveSearchHistory(history)).not.toThrow();
+      } finally {
+        // Restore the original implementation
+        setItemSpy.mockRestore();
+      }
     });
   });
 });
