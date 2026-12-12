@@ -14,14 +14,14 @@ function setup() {
 
 describe('citySearch', () => {
   it('should render a labelled city input and search button', () => {
-   render(<CitySearch onSearch={ vi.fn()} />);
-    
-   expect(screen.getByRole('textbox', { name: /city/i })).toBeInTheDocument();
-   expect(screen.getByRole('button', { name: /search/i })).toBeInTheDocument();
+    render(<CitySearch onSearch={vi.fn()} />);
+
+    expect(screen.getByRole('textbox', { name: /city/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /search/i })).toBeInTheDocument();
   });
 
   it('should call onSearch once with the entered city', async () => {
-    const {user, onSearch} = setup();
+    const { user, onSearch } = setup();
 
     await searchForCity(user, 'Prague');
 
@@ -30,7 +30,7 @@ describe('citySearch', () => {
   });
 
   it('should not call onSearch when the input is empty', async () => {
-    const {user, onSearch} = setup();
+    const { user, onSearch } = setup();
 
     const button = screen.getByRole('button', { name: /search/i });
 
@@ -40,16 +40,16 @@ describe('citySearch', () => {
   });
 
   it('should not call onSearch when the input contains only whitespace', async () => {
-    const {user, onSearch} = setup();
-    
+    const { user, onSearch } = setup();
+
     await searchForCity(user, '   ');
 
     expect(onSearch).not.toHaveBeenCalled();
   });
 
   it('should trim whitespace before calling onSearch', async () => {
-    const {user, onSearch} = setup();
-    
+    const { user, onSearch } = setup();
+
     await searchForCity(user, '  Prague  ');
 
     expect(onSearch).toHaveBeenCalledOnce();

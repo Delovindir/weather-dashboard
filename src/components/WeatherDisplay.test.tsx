@@ -1,6 +1,6 @@
-import {render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
-import {WeatherDisplay} from './WeatherDisplay';
+import { WeatherDisplay } from './WeatherDisplay';
 import type { CityWeather } from '../types/weather';
 
 const mockWeather: CityWeather = {
@@ -41,4 +41,4 @@ describe('WeatherDisplay', () => {
 
     expect(screen.getByText('Condition: Sunny')).toBeInTheDocument();
   });
-}); 
+});

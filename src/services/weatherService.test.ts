@@ -7,17 +7,16 @@ describe('getWeatherByCity', () => {
 
     const result = getWeatherByCity(cityName);
 
-     expect(result).toBeDefined();
+    expect(result).toBeDefined();
     expect(result?.cityName).toBe('Prague');
   });
 
   it('should return undefined for a non-existing city', () => {
-    
     const cityName = 'Atlantis';
 
     const result = getWeatherByCity(cityName);
 
-     expect(result).toBeUndefined();
+    expect(result).toBeUndefined();
   });
 
   it('should return weather data with correct structure', () => {
